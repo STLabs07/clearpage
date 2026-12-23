@@ -1,0 +1,15 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Clearpage
+GenericName=PDF Editor
+Comment=Fast, private Google-style PDF editor with inline text editing & signatures
+Exec=clearpage %f
+Icon=clearpage
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+StartupWMClass=Clearpage
+StartupNotify=true
+Keywords=pdf;editor;sign;signature;annotate;redact;merge;split;
+

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clearpage — PDF Editor</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/clearpage.svg">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/modals.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Application Bar (Google Workspace / Docs style) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-sidebar-toggle" class="icon-btn" title="Toggle sidebar (Ctrl+\)" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        </button>
+        <div class="brand" id="btn-home" title="Clearpage Home">
+          <img src="/assets/clearpage.svg" alt="Clearpage" class="brand-logo">
+          <div class="brand-text">
+            <span class="brand-name">Clearpage</span>
+          </div>
+        </div>
+        <div class="doc-title-wrap" id="doc-title-wrap" hidden>
+          <input id="doc-filename" class="doc-filename" type="text" spellcheck="false" title="Click to rename exported PDF">
+          <span id="status-pill" class="status-pill">Ready</span>
+        </div>
+      </div>
+
+      <div class="topbar-center" id="topbar-center" hidden>
+        <button id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
+        <button id="btn-redo" class="icon-btn" title="Redo (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+        </button>
+        <div class="divider-v"></div>
+        <button id="btn-zoom-out" class="icon-btn" title="Zoom out (Ctrl+-)">
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="zoom-control">
+          <input id="zoom-input" type="text" value="100%" title="Zoom percentage" aria-label="Zoom percentage">
+          <button id="btn-zoom-fit" class="zoom-fit-btn" title="Fit width">Fit</button>
+        </div>
+        <button id="btn-zoom-in" class="icon-btn" title="Zoom in (Ctrl++)">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="divider-v"></div>
+        <div class="page-jump" title="Current page">
+          <input id="page-jump-input" type="text" value="1">
+          <span class="page-jump-sep">/</span>
+          <span id="page-count-label">1</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-open" class="tonal-btn" title="Open PDF (Ctrl+O)">
+          <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Open</span>
+        </button>
+        <button id="btn-find" class="icon-btn" title="Find & Replace (Ctrl+F)" hidden>
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        </button>
+        <button id="btn-print" class="icon-btn" title="Print PDF (Ctrl+P)" hidden>
+          <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </button>
+        <button id="btn-shortcuts" class="icon-btn" title="Keyboard shortcuts (?)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2-2.4 3.7"/><circle cx="12" cy="17" r="0.5" fill="currentColor"/></svg>
+        </button>
+        <button id="btn-export" class="primary-btn" title="Export & download edited PDF (Ctrl+S)" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>Export PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Editing Tool Dock (Floating Google Pill Toolbar) -->
+    <nav id="tool-dock" class="tool-dock" hidden>
+      <div class="tool-pill">
+        <button class="tool-btn active" data-tool="edit" title="Edit existing PDF text (E) — Click any line or word">
+          <svg viewBox="0 0 24 24"><path d="M4 7V5h16v2"/><line x1="12" y1="5" x2="12" y2="19"/><path d="M9 19h6"/></svg>
+          <span>Edit text</span>
+        </button>
+        <button class="tool-btn" data-tool="add_text" title="Add or paste new text anywhere (T)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="14" rx="2" stroke-dasharray="3 2"/><path d="M7 9h6M10 9v6"/><path d="M19 14v6M16 17h6"/></svg>
+          <span>Add text</span>
+        </button>
+        <button class="tool-btn" data-tool="select" title="Select, move & resize items (V)">
+          <svg viewBox="0 0 24 24"><path d="M5 3l14 9-6.5 1.5L9 20z"/></svg>
+          <span>Select</span>
+        </button>
+        <div class="tool-sep"></div>
+        <button class="tool-btn" id="btn-sign-menu" data-tool="sign" title="Create or place signature (S)">
+          <svg viewBox="0 0 24 24"><path d="M3 17c2.5-5 5.5 2 8-4s3 4 5.5 1c1.2-1.4 2.5-1 4.5-1"/><path d="M3 21h18"/></svg>
+          <span>Sign</span>
+          <svg class="caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="whiteout" title="Whiteout or permanently redact area (W)">
+          <svg viewBox="0 0 24 24"><path d="M18 13l-6 6H5l-2-2 10-10z"/><path d="M14 6l4 4"/><line x1="3" y1="21" x2="21" y2="21"/></svg>
+          <span>Whiteout</span>
+        </button>
+        <button class="tool-btn" data-tool="highlight" title="Highlight text (H)">
+          <svg viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/><line x1="3" y1="21" x2="21" y2="21"/></svg>
+          <span>Highlight</span>
+        </button>
+        <button class="tool-btn" data-tool="draw" title="Freehand draw / ink (D)">
+          <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="1.5"/></svg>
+          <span>Draw</span>
+        </button>
+        <div class="tool-sep"></div>
+        <button class="tool-btn" id="btn-shapes-menu" data-tool="shape" title="Insert shapes & arrows">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="10" height="10" rx="1.5"/><circle cx="16.5" cy="15.5" r="4.5"/></svg>
+          <span>Shapes</span>
+          <svg class="caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button class="tool-btn" id="btn-image" title="Insert image (PNG, JPG, WebP)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.6"/><path d="M21 15l-5-5L5 20"/></svg>
+          <span>Image</span>
+        </button>
+        <button class="tool-btn" id="btn-stamps-menu" data-tool="stamp" title="Checkmarks, X marks, date & approval stamps">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><polyline points="8 12.5 11 15.5 16.5 9.5"/></svg>
+          <span>Forms</span>
+          <svg class="caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="link" title="Add clickable hyperlink">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
+          <span>Link</span>
+        </button>
+        <div class="tool-sep"></div>
+        <button class="tool-btn" id="btn-pages-modal" title="Manage, reorder, rotate, merge & split pages">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Pages</span>
+        </button>
+      </div>
+
+      <!-- Contextual Sub-Toolbar (fixed height, never shifts page canvas!) -->
+      <div id="context-bar" class="context-bar"></div>
+    </nav>
+
+    <!-- Dropdown Popovers -->
+    <div id="popover-layer" class="popover-layer"></div>
+
+    <!-- Find & Replace Floating Bar -->
+    <div id="find-bar" class="find-bar" hidden>
+      <div class="find-row">
+        <input id="find-input" type="text" placeholder="Find in PDF..." autocomplete="off">
+        <span id="find-count" class="find-count">0 / 0</span>
+        <button id="find-prev" class="icon-btn sm" title="Previous match"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>
+        <button id="find-next" class="icon-btn sm" title="Next match"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <button id="find-toggle-replace" class="text-btn sm" title="Toggle Replace">Replace</button>
+        <button id="find-close" class="icon-btn sm" title="Close (Esc)"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div id="replace-row" class="find-row" hidden>
+        <input id="replace-input" type="text" placeholder="Replace with..." autocomplete="off">
+        <button id="btn-replace-one" class="tonal-btn sm">Replace</button>
+        <button id="btn-replace-all" class="primary-btn sm">Replace all</button>
+      </div>
+    </div>
+
+    <!-- Main Workspace Area -->
+    <div class="workspace">
+      <!-- Left Collapsible Sidebar -->
+      <aside id="sidebar" class="sidebar" hidden>
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="pages">Pages</button>
+          <button class="sidebar-tab" data-tab="edits">Edits <span id="edits-badge" class="badge-dot" hidden>0</span></button>
+          <button class="sidebar-tab" data-tab="outline">Outline</button>
+        </div>
+        <div id="sidebar-pages" class="sidebar-pane active">
+          <div class="sidebar-pane-actions">
+            <button id="btn-add-blank-page" class="mini-action-btn" title="Add blank page">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add page
+            </button>
+            <button id="btn-append-pdf" class="mini-action-btn" title="Merge / append another PDF">
+              <svg viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/></svg>
+              Merge PDF
+            </button>
+          </div>
+          <div id="thumb-list" class="thumb-list"></div>
+        </div>
+        <div id="sidebar-edits" class="sidebar-pane">
+          <div id="edits-list" class="edits-list"></div>
+        </div>
+        <div id="sidebar-outline" class="sidebar-pane">
+          <div id="outline-list" class="outline-list"></div>
+        </div>
+      </aside>
+
+      <!-- Scrollable Canvas Desk -->
+      <main id="viewport" class="viewport">
+        <!-- Welcome / Empty State -->
+        <section id="welcome-view" class="welcome-view">
+          <div class="welcome-card">
+            <div class="welcome-hero">
+              <div class="welcome-icon-wrap">
+                <img src="/assets/clearpage.svg" alt="Clearpage Logo" class="welcome-logo">
+              </div>
+              <h1>Edit any PDF effortlessly.</h1>
+              <p>Click any line or word to edit directly in place, sign documents, paste text, redact, merge & export — 100% private and local on your Linux machine.</p>
+            </div>
+
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF file">
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="dropzone-title">Drop a PDF here to start editing</div>
+              <div class="dropzone-sub">or click to browse from your computer</div>
+              <div class="dropzone-actions">
+                <button id="btn-welcome-open" class="primary-btn lg" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  Choose PDF file
+                </button>
+                <button id="btn-welcome-blank" class="tonal-btn lg" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                  New blank PDF
+                </button>
+                <button id="btn-welcome-merge" class="tonal-btn lg" type="button">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>
+                  Merge PDFs
+                </button>
+              </div>
+            </div>
+
+            <div class="welcome-features">
+              <div class="feat-chip"><span class="dot blue"></span>Click-to-edit any line or word</div>
+              <div class="feat-chip"><span class="dot green"></span>Draw, type & clean photo signatures</div>
+              <div class="feat-chip"><span class="dot amber"></span>True redaction & find-and-replace</div>
+              <div class="feat-chip"><span class="dot purple"></span>Reorder, rotate, merge & extract pages</div>
+            </div>
+
+            <div id="recents-section" class="recents-section" hidden>
+              <div class="recents-title">Recent documents</div>
+              <div id="recents-list" class="recents-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Continuous PDF Page Stack -->
+        <div id="pages-container" class="pages-container" hidden></div>
+      </main>
+    </div>
+
+    <!-- Bottom Slim Hint / Status Toast Bar -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Hidden File Inputs -->
+    <input id="file-input-pdf" type="file" accept="application/pdf,.pdf" hidden>
+    <input id="file-input-merge" type="file" accept="application/pdf,.pdf" multiple hidden>
+    <input id="file-input-append" type="file" accept="application/pdf,.pdf" hidden>
+    <input id="file-input-image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+  </div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="modal-root" hidden></div>
+
+  <!-- Scripts (ordered ES modules) -->
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
